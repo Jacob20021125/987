@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>齐祺渔锅订台信息</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "PingFang SC", Arial, sans-serif; }
+        body { background-color: #f5f5f5; color: #333; padding: 20px 0; }
+        .container { max-width: 800px; margin: 0 auto; background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        
+        /* 编辑头部 */
+        .edit-header { background: #2c3e50; padding: 20px; color: white; }
+        .edit-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        #saveBtn { background: #e74c3c; color: white; border: none; padding: 12px 25px; border-radius: 50px; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        #saveBtn:hover { background: #c0392b; }
+        .edit-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .edit-field { display: flex; flex-direction: column; }
+        .edit-field.full-width { grid-column: 1 / span 2; }
+        .edit-field label { font-size: 13px; margin-bottom: 5px; color: #bdc3c7; }
+        .edit-field input, .edit-field textarea { padding: 12px; border: 2px solid #34495e; border-radius: 10px; background: #34495e; color: white; font-size: 15px; }
+        .edit-field input:focus { outline: none; border-color: #e74c3c; }
+        
+        /* 图片上传 */
+        .image-upload-area { grid-column: 1 / span 2; padding: 20px; border: 3px dashed #e74c3c; border-radius: 15px; text-align: center; background: #ecf0f1; margin-top: 10px; }
+        #uploadTrigger { background: #2ecc71; color: white; border: none; padding: 12px 25px; border-radius: 10px; font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; }
+        #uploadTrigger:hover { background: #27ae60; }
+        #headerImagePreview { max-width: 100%; max-height: 150px; margin-top: 15px; border-radius: 10px; border: 2px solid #bdc3c7; }
+        #uploadStatus { font-size: 14px; margin-top: 10px; color: #7f8c8d; }
+        
+        /* 头部展示 */
+        .header { height: 300px; display: flex; align-items: center; justify-content: center; text-align: center; color: white; padding: 20px; background-size: cover; background-position: center; }
+        .header-content h1 { font-size: 2.8em; margin-bottom: 15px; text-shadow: 2px 2px 5px rgba(0,0,0,0.5); }
+        .header-content p { font-size: 1.4em; opacity: 0.95; }
+        
+        /* 内容区 */
+        .content { padding: 30px; }
+        .section { margin-bottom: 35px; padding-bottom: 25px; border-bottom: 2px solid #ecf0f1; }
+        .section-title { color: #e74c3c; font-size: 1.6em; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .info-item.full-width { grid-column: 1 / span 2; }
+        .info-label { color: #7f8c8d; font-size: 14px; margin-bottom: 8px; }
+        .info-value { background: #f8f9fa; padding: 15px; border-radius: 10px; font-size: 1.2em; min-height: 55px; border-left: 5px solid #3498db; }
+        
+        /* 日期 */
+        .date-selector { display: flex; gap: 15px; align-items: center; }
+        #dateInput { flex: 1; padding: 15px; border: 2px solid #ddd; border-radius: 10px; font-size: 16px; }
+        #weekDisplay { background: #9b59b6; color: white; padding: 15px 20px; border-radius: 10px; font-weight: bold; min-width: 80px; text-align: center; }
+        
+        /* 底部 - 现在可编辑 */
+        .footer { text-align: center; padding: 30px; background: linear-gradient(135deg, #2c3e50, #4a6491); color: white; border-radius: 15px; margin-top: 30px; }
+        .footer h3 { font-size: 1.8em; margin-bottom: 10px; color: #f1c40f; }
+        .footer p { font-size: 1.1em; margin: 5px 0; opacity: 0.9; }
+        
+        /* 黑白大按钮 */
+        .links { display: flex; justify-content: center; gap: 25px; margin: 40px 0; }
+        .link-btn { flex: 1; max-width: 280px; padding: 25px 20px; border-radius: 20px; text-decoration: none; text-align: center; transition: all 0.3s ease; box-shadow: 0 8px 20px rgba(0,0,0,0.15); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; border: 3px solid transparent; }
+        .link-btn:active { transform: scale(0.96); box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .link-btn i { font-size: 3em; }
+        .btn-label { font-size: 1.4em; font-weight: bold; }
+        .btn-subtext { font-size: 0.95em; opacity: 0.8; }
+        #locationBtn { background: white; color: black; border-color: #222; }
+        #contactBtn { background: black; color: white; border-color: #666; }
+        
+        /* 分享链接区域 */
+        .share-section { background: #e8f4fc; padding: 25px; border-radius: 15px; margin-top: 30px; border: 2px dashed #3498db; }
+        .share-link { display: flex; margin-top: 15px; }
+        #shareLink { flex: 1; padding: 15px; border: 2px solid #3498db; border-radius: 10px 0 0 10px; font-size: 14px; }
+        #copyBtn { background: #3498db; color: white; border: none; padding: 15px 25px; border-radius: 0 10px 10px 0; cursor: pointer; font-size: 15px; }
+        
+        /* 工具提示 */
+        .tooltip { position: relative; display: inline-block; }
+        .tooltip .tooltiptext { visibility: hidden; background: #2c3e50; color: white; padding: 10px; border-radius: 6px; position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%); opacity: 0; transition: opacity 0.3s; font-size: 12px; white-space: nowrap; }
+        .tooltip:hover .tooltiptext { visibility: visible; opacity: 1; }
+        
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .edit-fields, .info-grid, .links { grid-template-columns: 1fr; }
+            .edit-field.full-width, .info-item.full-width { grid-column: 1; }
+            .links { flex-direction: column; align-items: center; }
+            .link-btn { max-width: 100%; }
+            .header { height: 220px; }
+            .header-content h1 { font-size: 2em; }
+        }
+        
+        .hidden { display: none !important; }
+        .loader { border: 5px solid #f3f3f3; border-top: 5px solid #e74c3c; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 30px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <!-- 编辑模式头部 -->
+        <div class="edit-header" id="editHeader">
+            <div class="edit-controls">
+                <h2><i class="fas fa-edit"></i> 编辑您的订台信息</h2>
+                <button class="edit-btn" id="saveBtn"><i class="fas fa-link"></i> 生成分享链接</button>
+            </div>
+            <div class="edit-fields">
+                <div class="edit-field full-width">
+                    <label for="editTitle"><i class="fas fa-heading"></i> 头图标题</label>
+                    <input type="text" id="editTitle" value="齐祺渔锅【瀚海泰苑店】">
+                </div>
+                <div class="edit-field full-width">
+                    <label for="editSubtitle"><i class="fas fa-subscript"></i> 头图副标题</label>
+                    <input type="text" id="editSubtitle" value="一个吃鱼的地方">
+                </div>
+                
+                <!-- 图片上传区域 -->
+                <div class="image-upload-area">
+                    <label style="display:block; margin-bottom:15px; color:#e74c3c; font-weight:bold; font-size:1.1em;">
+                        <i class="fas fa-camera"></i> 上传门店头图 (点击下方按钮选择图片)
+                    </label>
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                    <button id="uploadTrigger" onclick="document.getElementById('imageInput').click()">
+                        <i class="fas fa-cloud-upload-alt"></i> 选择并上传图片
+                    </button>
+                    <p id="uploadStatus">支持 JPG、PNG 格式，大小不超过5MB</p>
+                    <img id="headerImagePreview" src="" alt="头图预览">
+                    <input type="hidden" id="uploadedImageUrl">
+                </div>
+                
+                <div class="edit-field">
+                    <label for="editGuest"><i class="fas fa-user"></i> 预定贵宾</label>
+                    <input type="text" id="editGuest" value="王先生">
+                </div>
+                <div class="edit-field">
+                    <label for="editRoom"><i class="fas fa-door-closed"></i> 房间号</label>
+                    <input type="text" id="editRoom" value="888 芙蓉阁">
+                </div>
+                <div class="edit-field">
+                    <label for="editTime"><i class="fas fa-clock"></i> 用餐时间</label>
+                    <input type="text" id="editTime" value="18:30">
+                </div>
+                <div class="edit-field">
+                    <label for="editPeople"><i class="fas fa-users"></i> 用餐人数</label>
+                    <input type="text" id="editPeople" value="8位">
+                </div>
+                
+                <!-- 新增：底部信息编辑字段 -->
+                <div class="edit-field">
+                    <label for="editFooterTitle"><i class="fas fa-store-alt"></i> 底部店铺标题</label>
+                    <input type="text" id="editFooterTitle" value="齐祺渔锅【瀚海泰苑店】">
+                </div>
+                <div class="edit-field">
+                    <label for="editFooterSubtitle"><i class="fas fa-utensils"></i> 底部描述语</label>
+                    <input type="text" id="editFooterSubtitle" value="一个吃鱼的地方">
+                </div>
+            </div>
+        </div>
+
+        <!-- 头部展示区域 -->
+        <div class="header" id="headerDisplay" style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1546833999-b9f581a1996d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80'); background-size: cover;">
+            <div class="header-content">
+                <h1 id="headerTitle">齐祺渔锅【瀚海泰苑店】</h1>
+                <p id="headerSubtitle">一个吃鱼的地方</p>
+            </div>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content">
+            <div class="section">
+                <div class="section-title"><i class="fas fa-calendar-check"></i> 订台信息</div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">预定贵宾</div>
+                        <div class="info-value" id="guestValue">王先生</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">房间号</div>
+                        <div class="info-value" id="roomValue">888 芙蓉阁</div>
+                    </div>
+                    <div class="info-item full-width">
+                        <div class="info-label">用餐日期</div>
+                        <div class="date-selector">
+                            <input type="date" id="dateInput" class="date-input">
+                            <div class="week-display" id="weekDisplay">周五</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title"><i class="fas fa-utensils"></i> 用餐信息</div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">用餐时间</div>
+                        <div class="info-value" id="timeValue">18:30</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">用餐人数</div>
+                        <div class="info-value" id="peopleValue">8位</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 底部信息 - 现在可编辑 -->
+            <div class="footer">
+                <h3 id="footerTitle">齐祺渔锅【瀚海泰苑店】</h3>
+                <p id="footerSubtitle">一个吃鱼的地方</p>
+                <p><i class="fas fa-heart"></i> 全体员工恭候您的光临 <i class="fas fa-heart"></i></p>
+            </div>
+            
+            <!-- 黑白大按钮 -->
+            <div class="links">
+                <a href="https://surl.amap.com/3IS8j4hr1w6KO" class="link-btn" id="locationBtn" target="_blank">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <span class="btn-label">店铺位置</span>
+                    <span class="btn-subtext">一键导航到店</span>
+                </a>
+                <a href="tel:0371-55505139" class="link-btn" id="contactBtn">
+                    <i class="fas fa-phone-volume"></i>
+                    <span class="btn-label">联系我们</span>
+                    <span class="btn-subtext">0371-55505139</span>
+                </a>
+            </div>
+            
+            <!-- 分享链接区域 -->
+            <div class="share-section hidden" id="shareSection">
+                <h3 style="color:#3498db; margin-bottom:15px;"><i class="fas fa-share-alt"></i> 分享链接已生成！</h3>
+                <p>复制下方链接发送给客人，客人打开即可查看完整的订台信息：</p>
+                <div class="share-link">
+                    <input type="text" id="shareLink" readonly>
+                    <button class="copy-btn" id="copyBtn"><i class="fas fa-copy"></i> 复制</button>
+                </div>
+                <div class="tooltip" style="margin-top:20px; text-align:center;">
+                    <button id="newEditBtn" style="background:#9b59b6; color:white; border:none; padding:12px 25px; border-radius:10px; cursor:pointer;">
+                        <i class="fas fa-plus-circle"></i> 创建新的订台
+                    </button>
+                    <span class="tooltiptext">清空当前内容，重新编辑一份订台信息</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="loader hidden" id="loader"></div>
+
+    <script>
+        // === 初始化 ===
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化日期为明天
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const formattedDate = tomorrow.toISOString().split('T')[0];
+            document.getElementById('dateInput').value = formattedDate;
+            updateWeekDisplay(formattedDate);
+            
+            // 绑定所有输入框的实时更新
+            bindInputEvents();
+            
+            // 检查URL中是否有已保存的数据
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('id')) {
+                // 这是客人查看的页面，应隐藏编辑区，并尝试加载数据
+                document.getElementById('editHeader').classList.add('hidden');
+                loadBookingData(urlParams.get('id'));
+            }
+        });
+
+        // === 功能函数 ===
+        function updateWeekDisplay(dateString) {
+            const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+            const date = new Date(dateString);
+            const weekDay = weekDays[date.getDay()];
+            document.getElementById('weekDisplay').textContent = `周${weekDay}`;
+        }
+
+        function bindInputEvents() {
+            // 文本输入绑定
+            const bindings = [
+                { src: 'editTitle', target: ['headerTitle'] },
+                { src: 'editSubtitle', target: ['headerSubtitle'] },
+                { src: 'editGuest', target: ['guestValue'] },
+                { src: 'editRoom', target: ['roomValue'] },
+                { src: 'editTime', target: ['timeValue'] },
+                { src: 'editPeople', target: ['peopleValue'] },
+                // 新增底部信息绑定
+                { src: 'editFooterTitle', target: ['footerTitle'] },
+                { src: 'editFooterSubtitle', target: ['footerSubtitle'] }
+            ];
+            
+            bindings.forEach(bind => {
+                const srcEl = document.getElementById(bind.src);
+                srcEl.addEventListener('input', function() {
+                    bind.target.forEach(targetId => {
+                        document.getElementById(targetId).textContent = this.value;
+                    });
+                });
+                // 触发一次以初始化显示
+                srcEl.dispatchEvent(new Event('input'));
+            });
+            
+            // 日期选择绑定
+            document.getElementById('dateInput').addEventListener('change', function() {
+                updateWeekDisplay(this.value);
+            });
+        }
+
+        // === 图片上传处理 ===
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // 简单校验
+            if (!file.type.match('image.*')) {
+                alert('请选择图片文件！');
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                alert('图片大小不能超过5MB！');
+                return;
+            }
+            
+            const statusEl = document.getElementById('uploadStatus');
+            statusEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在上传...';
+            statusEl.style.color = '#f39c12';
+            
+            const formData = new FormData();
+            formData.append('headerImage', file);
+            
+            // 重要：这里需要替换为你的后端服务器地址
+            const uploadUrl = 'https://cloud1-2gki78do26a20489-1391200587.ap-shanghai.app.tcloudbase.com/api/upload';
+            
+            fetch(uploadUrl, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) throw new Error(`上传失败: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                if (data.success && data.imageUrl) {
+                    const imageUrl = data.imageUrl;
+                    document.getElementById('uploadedImageUrl').value = imageUrl;
+                    
+                    // 预览图片
+                    const previewEl = document.getElementById('headerImagePreview');
+                    previewEl.src = imageUrl;
+                    previewEl.style.display = 'block';
+                    
+                    // 设置为头部背景
+                    document.getElementById('headerDisplay').style.backgroundImage = 
+                        `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url('${imageUrl}')`;
+                    
+                    statusEl.innerHTML = '<i class="fas fa-check-circle"></i> 上传成功！';
+                    statusEl.style.color = '#27ae60';
+                } else {
+                    throw new Error(data.message || '服务器返回错误');
+                }
+            })
+            .catch(error => {
+                console.error('上传错误:', error);
+                statusEl.innerHTML = `<i class="fas fa-exclamation-triangle"></i> 上传失败: ${error.message}`;
+                statusEl.style.color = '#e74c3c';
+            });
+        });
+
+        // === 生成分享链接 ===
+        document.getElementById('saveBtn').addEventListener('click', function() {
+            const loader = document.getElementById('loader');
+            const shareSection = document.getElementById('shareSection');
+            loader.classList.remove('hidden');
+            
+            // 收集所有数据（包含新增的底部信息字段）
+            const bookingData = {
+                title: document.getElementById('editTitle').value,
+                subtitle: document.getElementById('editSubtitle').value,
+                guest: document.getElementById('editGuest').value,
+                room: document.getElementById('editRoom').value,
+                time: document.getElementById('editTime').value,
+                people: document.getElementById('editPeople').value,
+                date: document.getElementById('dateInput').value,
+                // 新增底部信息字段
+                footerTitle: document.getElementById('editFooterTitle').value,
+                footerSubtitle: document.getElementById('editFooterSubtitle').value,
+                headerImageUrl: document.getElementById('uploadedImageUrl').value || ''
+            };
+            
+            // 重要：这里需要替换为你的后端服务器地址
+            const createUrl = 'https://cloud1-2gki78do26a20489-1391200587.ap-shanghai.app.tcloudbase.com/api/create-booking';
+            
+            fetch(createUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(bookingData)
+            })
+            .then(response => {
+                if (!response.ok) throw new Error(`请求失败: ${response.status}`);
+                return response.json();
+            })
+            .then(result => {
+                loader.classList.add('hidden');
+                
+                if (result.success && result.shareUrl) {
+                    const shareUrl = result.shareUrl;
+                    document.getElementById('shareLink').value = shareUrl;
+                    shareSection.classList.remove('hidden');
+                    
+                    // 自动复制到剪贴板
+                    navigator.clipboard.writeText(shareUrl).then(() => {
+                        const copyBtn = document.getElementById('copyBtn');
+                        const originalText = copyBtn.innerHTML;
+                        copyBtn.innerHTML = '<i class="fas fa-check"></i> 已复制';
+                        copyBtn.style.background = '#2ecc71';
+                        setTimeout(() => {
+                            copyBtn.innerHTML = originalText;
+                            copyBtn.style.background = '';
+                        }, 2000);
+                    });
+                    
+                    shareSection.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    alert('生成失败: ' + (result.message || '未知错误'));
+                }
+            })
+            .catch(error => {
+                loader.classList.add('hidden');
+                console.error('保存错误:', error);
+                alert('生成链接失败，请检查网络或服务器状态。错误: ' + error.message);
+            });
+        });
+
+        // === 加载已保存的订台数据（供客人查看）===
+        function loadBookingData(bookingId) {
+            // 这里实际应该从后端获取数据
+            // 示例: fetch(`https://cloud1-2gki78do26a20489-1391200587.ap-shanghai.app.tcloudbase.com/api/booking/${bookingId}`)
+            // .then(response => response.json())
+            // .then(data => {
+            //     if (data.success) {
+            //         // 用数据填充页面
+            //         document.getElementById('headerTitle').textContent = data.data.title;
+            //         document.getElementById('footerTitle').textContent = data.data.footerTitle;
+            //         document.getElementById('footerSubtitle').textContent = data.data.footerSubtitle;
+            //         // ... 填充其他字段
+            //     }
+            // });
+            console.log('应加载订单ID:', bookingId);
+        }
+
+        // === 复制链接按钮 ===
+        document.getElementById('copyBtn').addEventListener('click', function() {
+            const shareInput = document.getElementById('shareLink');
+            shareInput.select();
+            shareInput.setSelectionRange(0, 99999);
+            
+            try {
+                document.execCommand('copy');
+                const originalHTML = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-check"></i> 已复制';
+                this.style.background = '#2ecc71';
+                setTimeout(() => {
+                    this.innerHTML = originalHTML;
+                    this.style.background = '';
+                }, 2000);
+            } catch (err) {
+                alert('复制失败，请手动选择并复制链接。');
+            }
+        });
+
+        // === 创建新订台按钮 ===
+        document.getElementById('newEditBtn').addEventListener('click', function() {
+            if (confirm('确定要创建新的订台信息吗？当前编辑的内容将丢失。')) {
+                window.location.href = window.location.pathname; // 重新加载页面
+            }
+        });
+    </script>
+</body>
+</html>
